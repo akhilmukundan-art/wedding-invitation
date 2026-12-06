@@ -1,28 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 35">
   <defs>
-    <linearGradient id="hero-metallic-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="135.946" y2="-63.393" spreadMethod="repeat">
-      <stop offset="0" stop-color="#70501f"/>
-      <stop offset=".14" stop-color="#af8a45"/>
-      <stop offset=".31" stop-color="#d5b66f"/>
-      <stop offset=".48" stop-color="#916b30"/>
-      <stop offset=".66" stop-color="#5c421d"/>
-      <stop offset=".83" stop-color="#af8a45"/>
-      <stop offset="1" stop-color="#70501f"/>
-      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="135.946 -63.393" dur="6.4s" repeatCount="indefinite"/>
-    </linearGradient>
-    <linearGradient id="hero-static-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="135.946" y2="-63.393">
-      <stop offset="0" stop-color="#70501f"/>
-      <stop offset=".31" stop-color="#d5b66f"/>
-      <stop offset=".66" stop-color="#5c421d"/>
-      <stop offset="1" stop-color="#af8a45"/>
-    </linearGradient>
     <style>
       .cls-1 {
-        fill: url(#hero-metallic-gold);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .cls-1 { fill: url(#hero-static-gold); }
+        fill: #af8a45;
       }
     </style>
   </defs>

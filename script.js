@@ -96,22 +96,27 @@ function resizeInvitation() {
   for (const line of document.querySelectorAll('.line')) {
     const baseSize = Number(line.style.getPropertyValue('--size'));
     const excluded = line.classList.contains('ceremony-time') || line.classList.contains('reception-name');
-    const mobileSize = baseSize <= 8 ? 12 : baseSize <= 10 ? 15 : 17;
-    const size = mobile && !excluded ? mobileSize / scale : baseSize;
+    const enlargedSize = baseSize <= 8 ? 12 : baseSize <= 10 ? 15 : 17;
+    const refinedSize = baseSize + (enlargedSize - baseSize) * 0.6;
+    const originalLineHeight = line.classList.contains('reception-address') ? 14.4 : baseSize <= 8 ? 10 : 15;
+    const enlargedLineHeight = Math.max(enlargedSize * 1.25, 19);
+    const refinedLineHeight = originalLineHeight + (enlargedLineHeight - originalLineHeight) * 0.6;
+    const size = excluded ? baseSize : refinedSize * 0.95 / scale;
     line.style.fontSize = `${size}px`;
-    line.style.lineHeight = mobile && !excluded ? `${Math.max(mobileSize * 1.25, 19) / scale}px` : '';
+    line.style.lineHeight = excluded ? '' : `${refinedLineHeight / scale}px`;
   }
   const ribbonText = document.querySelector('.ribbon-track');
-  ribbonText.style.fontSize = mobile ? `${12 / scale}px` : '';
+  ribbonText.style.fontSize = `${9.88 / scale}px`;
+  const countdownNumberSize = Math.min(31, 28.5 * scale / (280 / 390));
   for (const number of document.querySelectorAll('.countdown strong')) {
-    number.style.fontSize = mobile ? `${29 / scale}px` : '';
-    number.style.lineHeight = mobile ? `${31 / scale}px` : '';
+    number.style.fontSize = `${countdownNumberSize / scale}px`;
+    number.style.lineHeight = `${(countdownNumberSize + 1) / scale}px`;
   }
   for (const caption of document.querySelectorAll('.countdown span')) {
-    caption.style.fontSize = mobile ? `${12 / scale}px` : '';
-    caption.style.lineHeight = mobile ? `${14 / scale}px` : '';
+    caption.style.fontSize = `${9.12 / scale}px`;
+    caption.style.lineHeight = `${11.6 / scale}px`;
   }
-  if (mobile) reflowItems(heroLayout);
+  reflowItems(heroLayout);
   hero.style.height = `${heroHeight}px`;
   const heroStart = Math.min(...heroLayout.map(item => item.element.offsetTop));
   const heroEnd = Math.max(...heroLayout.map(item => item.element.offsetTop + item.element.offsetHeight));
@@ -124,7 +129,7 @@ function resizeInvitation() {
   for (const record of sectionLayout.slice(1)) {
     const { section, height, items } = record;
     section.style.top = `${nextTop}px`;
-    const growth = mobile ? reflowItems(items) : 0;
+    const growth = reflowItems(items);
     section.style.height = `${height + growth}px`;
     nextTop += height + growth;
   }

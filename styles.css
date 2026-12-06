@@ -55,9 +55,7 @@ body{background:#0C1712;overflow-x:hidden}
 .countdown strong{font:700 25px/27px Cormorant,serif;font-variant-numeric:lining-nums proportional-nums}
 .countdown span{font:700 6px/8px Cormorant,serif;letter-spacing:.15px}
 .countdown i{width:2.5px;height:2.5px;border-radius:50%;background:var(--gold);flex:none}
-@media (max-width:767px), (max-height:500px) and (pointer:coarse){
-  .line{white-space:normal;width:350px;max-width:350px}
-  .ribbon-track{font-size:12px}
-  .countdown strong{font-size:29px;line-height:31px}
-  .countdown span{font-size:10px;line-height:12px}
-}
+.line{white-space:normal;width:350px;max-width:350px}
+.ribbon-track{font-size:9.88px}
+.countdown strong{font-size:31px;line-height:32px}
+.countdown span{font-size:9.12px;line-height:11.6px}
