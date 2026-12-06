@@ -107,7 +107,9 @@ function resizeInvitation() {
   }
   const ribbonText = document.querySelector('.ribbon-track');
   ribbonText.style.fontSize = `${9.88 / scale}px`;
-  const countdownNumberSize = Math.min(31, 28.5 * scale / (280 / 390));
+  const countdown = document.querySelector('.countdown');
+  countdown.style.gap = `${7 + Math.min(1, Math.max(0, (window.innerWidth - 280) / 110))}px`;
+  const countdownNumberSize = Math.min(32, 28.5 * scale / (280 / 390));
   for (const number of document.querySelectorAll('.countdown strong')) {
     number.style.fontSize = `${countdownNumberSize / scale}px`;
     number.style.lineHeight = `${(countdownNumberSize + 1) / scale}px`;

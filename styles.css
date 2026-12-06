@@ -50,12 +50,12 @@ body{background:#0C1712;overflow-x:hidden}
 .map-slot iframe{display:block;width:100%;height:100%;border:0}
 .map-slot a{position:absolute;inset:0;z-index:1;display:block}
 .gold-dot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--d)*1px);height:calc(var(--d)*1px);border-radius:50%;background:var(--gold)}
-.countdown{position:absolute;left:85px;top:451px;width:220px;height:60px;background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--cream)}
-.countdown div{height:48px;min-width:35px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.countdown{position:absolute;left:85px;top:451px;width:220px;height:60px;background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--cream)}
+.countdown div{height:48px;min-width:35px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .countdown strong{font:700 25px/27px Cormorant,serif;font-variant-numeric:lining-nums proportional-nums}
 .countdown span{font:700 6px/8px Cormorant,serif;letter-spacing:.15px}
 .countdown i{width:2.5px;height:2.5px;border-radius:50%;background:var(--gold);flex:none}
 .line{white-space:normal;width:350px;max-width:350px}
 .ribbon-track{font-size:9.88px}
-.countdown strong{font-size:31px;line-height:32px}
+.countdown strong{font-size:32px;line-height:33px}
 .countdown span{font-size:9.12px;line-height:11.6px}
