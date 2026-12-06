@@ -15,7 +15,8 @@ body{background:#0C1712;overflow-x:hidden}
 .section{position:absolute;left:0;width:390px;overflow:hidden}
 .hero{top:0;height:620px;background:var(--green);color:#fff}
 .hero-group{position:absolute;top:0;left:0;width:390px;height:620px}
-.name-band{top:620px;height:60px;background-color:var(--cream);background-image:repeating-linear-gradient(55deg,var(--cream) 0px,var(--cream) 54px,#ebe4d9 90px,#e5dccc 108px,#eee7dd 135px,var(--cream) 162px,var(--cream) 180px);background-size:1000px 1000px;background-repeat:no-repeat;animation:ribbon-cream-shift 12s linear infinite}
+.name-band{top:620px;height:60px;background-color:var(--cream)}
+.name-band::before{content:"";position:absolute;left:-300px;top:-300px;width:1000px;height:1000px;background:repeating-linear-gradient(55deg,var(--cream) 0px,var(--cream) 54px,#ebe4d9 90px,#e5dccc 108px,#eee7dd 135px,var(--cream) 162px,var(--cream) 180px);animation:ribbon-cream-shift 12s linear infinite;will-change:transform;pointer-events:none}
 .invitation-section{top:680px;height:945px;background:var(--ivory)}
 .ceremony{top:1625px;height:1000px;background:#F3EEE5}
 .reception{top:2625px;height:855px;background:var(--ivory)}
@@ -32,16 +33,19 @@ body{background:#0C1712;overflow-x:hidden}
 .reception-name{font-family:Cormorant,serif;font-weight:700;line-height:1}
 .reception-address{line-height:14.4px}
 .credit{font-weight:400;letter-spacing:.1px}
-.ribbon-track{position:absolute;left:0;top:23px;display:flex;width:max-content;white-space:nowrap;font-size:8px;font-weight:500;letter-spacing:.15px;animation:ribbon-scroll 22s linear infinite;will-change:transform}
+.ribbon-track{position:absolute;left:0;top:23px;z-index:1;display:flex;width:max-content;white-space:nowrap;font-size:8px;font-weight:500;letter-spacing:.15px;animation:ribbon-scroll 22s linear infinite;will-change:transform}
 .ribbon-sequence,.ribbon-unit{display:flex;align-items:center;flex:none}
 .ribbon-unit{gap:13px;padding-right:13px}
 .ribbon-dot{display:block;width:3.5px;height:3.5px;flex:none;border-radius:50%;background:var(--gold)}
 @keyframes ribbon-scroll{to{transform:translateX(-50%)}}
-@keyframes ribbon-cream-shift{from{background-position:-300px -300px}to{background-position:-152.553px -403.244px}}
+@keyframes ribbon-cream-shift{from{transform:translate3d(0,0,0)}to{transform:translate3d(147.447px,-103.244px,0)}}
+@media (prefers-reduced-motion:reduce){.name-band::before{animation:none}}
 .image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden;font:8px Cormorant,serif;color:#fff;letter-spacing:.1px}
 .image-slot{background:#000}
 .image-slot:has(img){background:transparent}
 .image-slot img{display:block;width:100%;height:100%;object-fit:contain}
+.image-slot[data-inline-gradient]{background:transparent}
+.image-slot svg{display:block;width:100%;height:100%}
 .map-slot{background:var(--green)}
 .map-slot iframe{display:block;width:100%;height:100%;border:0}
 .map-slot a{position:absolute;inset:0;z-index:1;display:block}

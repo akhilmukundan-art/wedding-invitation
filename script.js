@@ -68,6 +68,73 @@ function resizeInvitation() {
   viewport.style.setProperty('--scaled-height', `${(3640 + shift) * scale}px`);
 }
 
+const animatedGradients = [];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let gradientFrame;
+let gradientStart;
+
+function setGradientMotion() {
+  window.cancelAnimationFrame(gradientFrame);
+  gradientFrame = undefined;
+  gradientStart = undefined;
+  for (const item of animatedGradients) {
+    item.gradient.setAttribute('gradientTransform', 'translate(0 0)');
+    for (const shape of item.shapes) {
+      shape.setAttribute('fill', `url(#${reducedMotion.matches ? item.staticId : item.animatedId})`);
+    }
+  }
+  if (!reducedMotion.matches && animatedGradients.length) {
+    gradientFrame = window.requestAnimationFrame(animateGradients);
+  }
+}
+
+function animateGradients(time) {
+  if (gradientStart === undefined) gradientStart = time;
+  for (const item of animatedGradients) {
+    const phase = ((time - gradientStart) % item.duration) / item.duration;
+    item.gradient.setAttribute('gradientTransform', `translate(${item.x * phase} ${item.y * phase})`);
+  }
+  gradientFrame = window.requestAnimationFrame(animateGradients);
+}
+
+async function inlineAnimatedSvg(slot, src) {
+  try {
+    const response = await fetch(src);
+    if (!response.ok) return;
+    const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
+    if (source.querySelector('parsererror')) return;
+    const svg = document.importNode(source.documentElement, true);
+    const gradient = svg.querySelector('#hero-metallic-gold');
+    const staticGradient = svg.querySelector('#hero-static-gold');
+    const motion = gradient?.querySelector('animateTransform');
+    if (!gradient || !staticGradient || !motion) return;
+    const [x, y] = motion.getAttribute('to').trim().split(/\s+/).map(Number);
+    const duration = Number.parseFloat(motion.getAttribute('dur')) * 1000;
+    if (![x, y, duration].every(Number.isFinite) || duration <= 0) return;
+    const animatedId = `${slot.dataset.image}-metallic-gold`;
+    const staticId = `${slot.dataset.image}-static-gold`;
+    gradient.id = animatedId;
+    staticGradient.id = staticId;
+    motion.remove();
+    // The asset's class rule uses a shared ID; local fills avoid cross-SVG collisions.
+    svg.querySelector('defs style')?.remove();
+    const shapes = [...svg.querySelectorAll('.cls-1')];
+    for (const shape of shapes) shape.setAttribute('fill', `url(#${reducedMotion.matches ? staticId : animatedId})`);
+    svg.setAttribute('aria-hidden', 'true');
+    slot.replaceChildren(svg);
+    slot.dataset.inlineGradient = '';
+    animatedGradients.push({ gradient, shapes, animatedId, staticId, x, y, duration });
+    if (!reducedMotion.matches && gradientFrame === undefined) {
+      gradientFrame = window.requestAnimationFrame(animateGradients);
+    }
+  } catch {
+    // Retain the original SVG image if inline loading is unavailable.
+  }
+}
+
+reducedMotion.addEventListener?.('change', setGradientMotion);
+if (!reducedMotion.addEventListener) reducedMotion.addListener(setGradientMotion);
+
 function configureImages() {
   for (const slot of document.querySelectorAll('[data-image]')) {
     const src = images[slot.dataset.image];
@@ -76,6 +143,7 @@ function configureImages() {
     image.src = src;
     image.alt = '';
     slot.replaceChildren(image);
+    if (src.endsWith('.svg')) inlineAnimatedSvg(slot, src);
   }
 }
 
