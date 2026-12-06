@@ -15,9 +15,9 @@ body{background:#0C1712;overflow-x:hidden}
 .section{position:absolute;left:0;width:390px;overflow:hidden}
 .hero{top:0;height:620px;background:var(--green);color:#fff}
 .hero-group{position:absolute;top:0;left:0;width:390px;height:620px}
-.name-band{top:620px;height:60px;background:var(--cream)}
+.name-band{top:620px;height:60px;background-color:var(--cream);background-image:repeating-linear-gradient(55deg,var(--cream) 0px,var(--cream) 54px,#ebe4d9 90px,#e5dccc 108px,#eee7dd 135px,var(--cream) 162px,var(--cream) 180px);background-size:1000px 1000px;background-repeat:no-repeat;animation:ribbon-cream-shift 12s linear infinite}
 .invitation-section{top:680px;height:945px;background:var(--ivory)}
-.ceremony{top:1625px;height:1000px;background:#fff}
+.ceremony{top:1625px;height:1000px;background:#F3EEE5}
 .reception{top:2625px;height:855px;background:var(--ivory)}
 .footer{top:3480px;height:160px;background:var(--green)}
 .line{position:absolute;left:calc(var(--x)*1px);top:calc((var(--baseline) - var(--size)*.82)*1px - var(--section-top,0px));width:max-content;max-width:390px;margin:0;transform:translateX(-50%);font-size:calc(var(--size)*1px);line-height:1.25;text-align:center;white-space:nowrap}
@@ -37,6 +37,7 @@ body{background:#0C1712;overflow-x:hidden}
 .ribbon-unit{gap:13px;padding-right:13px}
 .ribbon-dot{display:block;width:3.5px;height:3.5px;flex:none;border-radius:50%;background:var(--gold)}
 @keyframes ribbon-scroll{to{transform:translateX(-50%)}}
+@keyframes ribbon-cream-shift{from{background-position:-300px -300px}to{background-position:-152.553px -403.244px}}
 .image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden;font:8px Cormorant,serif;color:#fff;letter-spacing:.1px}
 .image-slot{background:#000}
 .image-slot:has(img){background:transparent}
