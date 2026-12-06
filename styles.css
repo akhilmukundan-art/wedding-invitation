@@ -1,0 +1,52 @@
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:CinzelDecorative;src:url('assets/fonts/CinzelDecorative-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+:root{--green:#14261e;--deep-green:#101f18;--ivory:#fbf7f1;--cream:#f3eee5;--gold:#af8a45;--brown:#926928}
+*{box-sizing:border-box}
+html,body{margin:0;min-width:0}
+body{background:#0C1712;overflow-x:hidden}
+.invitation-viewport{width:min(390px,100%);height:var(--scaled-height,3640px);margin:0 auto;position:relative;overflow:hidden}
+.invitation{width:390px;height:3640px;position:absolute;top:0;left:0;transform:scale(var(--scale,1));transform-origin:top left;overflow:hidden;font-family:Cormorant,serif;color:var(--green)}
+.section{position:absolute;left:0;width:390px;overflow:hidden}
+.hero{top:0;height:620px;background:var(--green);color:#fff}
+.hero-group{position:absolute;top:0;left:0;width:390px;height:620px}
+.name-band{top:620px;height:60px;background:var(--cream)}
+.invitation-section{top:680px;height:945px;background:var(--ivory)}
+.ceremony{top:1625px;height:1000px;background:#fff}
+.reception{top:2625px;height:855px;background:var(--ivory)}
+.footer{top:3480px;height:160px;background:var(--green)}
+.line{position:absolute;left:calc(var(--x)*1px);top:calc((var(--baseline) - var(--size)*.82)*1px - var(--section-top,0px));width:max-content;max-width:390px;margin:0;transform:translateX(-50%);font-size:calc(var(--size)*1px);line-height:1.25;text-align:center;white-space:nowrap}
+.hero{--section-top:0px}.invitation-section{--section-top:680px}.ceremony{--section-top:1625px}.reception{--section-top:2625px}
+.scripture{font-style:italic;line-height:15px}
+.scripture span{display:inline-block;margin-top:15px}
+.invite-copy,.closing{font-weight:600;font-style:italic;line-height:15px}
+.family{font-style:italic;line-height:15px}
+.ceremony-intro{font-family:CormorantGaramond,serif;font-weight:600;font-style:italic}
+.ceremony-time{font-weight:700;font-style:italic}
+.venue,.reception-intro{font-family:CinzelDecorative,serif;color:var(--brown);font-weight:400;font-style:normal;line-height:15px;letter-spacing:normal}
+.reception-name{font-family:Cormorant,serif;font-weight:700;line-height:1}
+.reception-address{line-height:14.4px}
+.credit{font-weight:400;letter-spacing:.1px}
+.ribbon-track{position:absolute;left:0;top:23px;display:flex;width:max-content;white-space:nowrap;font-size:8px;font-weight:500;letter-spacing:.15px;animation:ribbon-scroll 22s linear infinite;will-change:transform}
+.ribbon-sequence,.ribbon-unit{display:flex;align-items:center;flex:none}
+.ribbon-unit{gap:13px;padding-right:13px}
+.ribbon-dot{display:block;width:3.5px;height:3.5px;flex:none;border-radius:50%;background:var(--gold)}
+@keyframes ribbon-scroll{to{transform:translateX(-50%)}}
+.image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden;font:8px Cormorant,serif;color:#fff;letter-spacing:.1px}
+.image-slot{background:#000}
+.image-slot:has(img){background:transparent}
+.image-slot img{display:block;width:100%;height:100%;object-fit:contain}
+.map-slot{background:var(--green)}
+.map-slot iframe{display:block;width:100%;height:100%;border:0}
+.map-slot a{position:absolute;inset:0;z-index:1;display:block}
+.gold-dot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--d)*1px);height:calc(var(--d)*1px);border-radius:50%;background:var(--gold)}
+.countdown{position:absolute;left:85px;top:451px;width:220px;height:60px;background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--cream)}
+.countdown div{height:48px;min-width:35px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.countdown strong{font:700 25px/27px Cormorant,serif;font-variant-numeric:lining-nums proportional-nums}
+.countdown span{font:700 6px/8px Cormorant,serif;letter-spacing:.15px}
+.countdown i{width:2.5px;height:2.5px;border-radius:50%;background:var(--gold);flex:none}
