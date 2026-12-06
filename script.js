@@ -43,6 +43,41 @@ function applyPdfCoordinates() {
   }
 }
 
+let sectionLayout;
+let heroLayout;
+
+function rememberLayout() {
+  const sections = [...document.querySelectorAll('.section')];
+  sectionLayout = sections.map(section => ({
+    section,
+    top: section.offsetTop,
+    height: section.offsetHeight,
+    items: [...section.children].filter(element => element.style.top || element.classList.contains('countdown')).map(element => ({
+      element,
+      top: element.offsetTop,
+      height: element.offsetHeight,
+    })),
+  }));
+  heroLayout = [...document.querySelector('.hero-group').children].map(element => ({
+    element,
+    top: element.offsetTop,
+    height: element.offsetHeight,
+  }));
+}
+
+function reflowItems(items) {
+  let addedHeight = 0;
+  for (const item of items) {
+    const precedingGrowth = items.reduce((total, earlier) => {
+      if (earlier === item || !earlier.element.classList.contains('line')) return total;
+      return earlier.top + earlier.height <= item.top ? total + Math.max(0, earlier.element.offsetHeight - earlier.height) : total;
+    }, 0);
+    item.element.style.top = `${item.top + precedingGrowth}px`;
+    if (item.element.classList.contains('line')) addedHeight += Math.max(0, item.element.offsetHeight - item.height);
+  }
+  return addedHeight;
+}
+
 function resizeInvitation() {
   const scale = Math.min(window.innerWidth / 390, 1);
   const viewport = document.querySelector('.invitation-viewport');
@@ -52,20 +87,50 @@ function resizeInvitation() {
   const mobile = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
   const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
   const heroHeight = mobile ? visibleHeight / scale - 60 : 620;
-  const shift = heroHeight - 620;
+  for (const { section, top, height, items } of sectionLayout) {
+    section.style.top = `${top}px`;
+    section.style.height = `${height}px`;
+    for (const item of items) item.element.style.top = `${item.top}px`;
+  }
+  for (const item of heroLayout) item.element.style.top = `${item.top}px`;
+  for (const line of document.querySelectorAll('.line')) {
+    const baseSize = Number(line.style.getPropertyValue('--size'));
+    const excluded = line.classList.contains('ceremony-time') || line.classList.contains('reception-name');
+    const mobileSize = baseSize <= 8 ? 12 : baseSize <= 10 ? 15 : 17;
+    const size = mobile && !excluded ? mobileSize / scale : baseSize;
+    line.style.fontSize = `${size}px`;
+    line.style.lineHeight = mobile && !excluded ? `${Math.max(mobileSize * 1.25, 19) / scale}px` : '';
+  }
+  const ribbonText = document.querySelector('.ribbon-track');
+  ribbonText.style.fontSize = mobile ? `${12 / scale}px` : '';
+  for (const number of document.querySelectorAll('.countdown strong')) {
+    number.style.fontSize = mobile ? `${29 / scale}px` : '';
+    number.style.lineHeight = mobile ? `${31 / scale}px` : '';
+  }
+  for (const caption of document.querySelectorAll('.countdown span')) {
+    caption.style.fontSize = mobile ? `${12 / scale}px` : '';
+    caption.style.lineHeight = mobile ? `${14 / scale}px` : '';
+  }
+  if (mobile) reflowItems(heroLayout);
   hero.style.height = `${heroHeight}px`;
-  const groupScale = mobile ? Math.min(1, Math.max(heroHeight, 0) / 405) : 1;
-  heroGroup.style.top = `${mobile ? heroHeight / 2 - 308.5 * groupScale : 0}px`;
+  const heroStart = Math.min(...heroLayout.map(item => item.element.offsetTop));
+  const heroEnd = Math.max(...heroLayout.map(item => item.element.offsetTop + item.element.offsetHeight));
+  const groupScale = mobile ? Math.min(1, Math.max(heroHeight, 0) / (heroEnd - heroStart)) : 1;
+  heroGroup.style.top = `${mobile ? heroHeight / 2 - ((heroStart + heroEnd) / 2) * groupScale : 0}px`;
   heroGroup.style.left = `${mobile ? (390 - 390 * groupScale) / 2 : 0}px`;
   heroGroup.style.transform = groupScale < 1 ? `scale(${groupScale})` : 'none';
   heroGroup.style.transformOrigin = 'top left';
-  const sectionTops = [620, 680, 1625, 2625, 3480];
-  invitation.querySelectorAll('.section:not(.hero)').forEach((section, index) => {
-    section.style.top = `${sectionTops[index] + shift}px`;
-  });
-  invitation.style.height = `${3640 + shift}px`;
+  let nextTop = heroHeight;
+  for (const record of sectionLayout.slice(1)) {
+    const { section, height, items } = record;
+    section.style.top = `${nextTop}px`;
+    const growth = mobile ? reflowItems(items) : 0;
+    section.style.height = `${height + growth}px`;
+    nextTop += height + growth;
+  }
+  invitation.style.height = `${nextTop}px`;
   viewport.style.setProperty('--scale', scale);
-  viewport.style.setProperty('--scaled-height', `${(3640 + shift) * scale}px`);
+  viewport.style.setProperty('--scaled-height', `${nextTop * scale}px`);
 }
 
 const animatedGradients = [];
@@ -184,7 +249,9 @@ function updateCountdown() {
 window.addEventListener('resize', resizeInvitation);
 window.visualViewport?.addEventListener('resize', resizeInvitation);
 applyPdfCoordinates();
+rememberLayout();
 resizeInvitation();
+document.fonts?.ready.then(resizeInvitation);
 configureImages();
 configureMaps();
 let countdownInterval;
