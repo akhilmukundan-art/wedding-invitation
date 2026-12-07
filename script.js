@@ -109,8 +109,9 @@ function resizeInvitation() {
   const heights = [visualHeight, fallbackHeight, window.screen?.height]
     .filter(height => Number.isFinite(height) && height >= 320);
   const visibleHeight = heights.length ? Math.min(...heights) : undefined;
-  if (mobile && (mobileViewportWidth !== viewportWidth || provisionalHeroHeight ||
-    Math.abs((mobileViewportHeight ?? 0) - (visibleHeight ?? 0)) > 24)) {
+  // Browser toolbar motion changes visualViewport.height during scrolling.
+  // Keep the hero and the following ribbon anchored until the layout width changes.
+  if (mobile && (mobileViewportWidth !== viewportWidth || provisionalHeroHeight)) {
     mobileViewportWidth = viewportWidth;
     mobileViewportHeight = visibleHeight;
     provisionalHeroHeight = !Number.isFinite(visibleHeight) || visibleHeight < 320;
@@ -246,12 +247,13 @@ document.addEventListener('visibilitychange', setGradientMotion);
 
 function configureImages() {
   for (const img of document.querySelectorAll('.image-slot img')) {
+    let retries = 0;
     const retry = () => {
-      if (img.dataset.retried) return;
-      img.dataset.retried = 'true';
+      if (retries >= (img.closest('[data-image="footer"]') ? 3 : 1)) return;
+      retries += 1;
       const url = new URL(img.src, document.baseURI);
-      url.searchParams.set('retry', '1');
-      img.src = url.href;
+      url.searchParams.set('retry', String(retries));
+      window.setTimeout(() => { img.src = url.href; }, retries * 500);
     };
     img.addEventListener('error', retry);
     if (img.complete && !img.naturalWidth) retry();
@@ -268,7 +270,7 @@ function configureImages() {
   for (const slot of document.querySelectorAll('[data-image]')) {
     const src = images[slot.dataset.image];
     if (!src) continue;
-    if (src.endsWith('.svg') && slot.querySelector('img')) {
+    if (src.endsWith('.svg') && slot.dataset.image !== 'footer' && slot.querySelector('img')) {
       // Fetch once for inline gradient animation, only when the slot nears view.
       if (slot.dataset.image === 'hero' || !svgObserver) inlineAnimatedSvg(slot, src);
       else svgObserver.observe(slot);

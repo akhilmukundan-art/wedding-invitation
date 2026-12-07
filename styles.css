@@ -24,7 +24,7 @@ body{background:#0C1712;overflow-x:hidden}
 @keyframes leaf-fall{from{top:-24px;transform:translate3d(0,0,0) rotate(0)}to{top:calc(100% + 24px);transform:translate3d(var(--drift),0,0) rotate(var(--turn))}}
 @keyframes leaf-sway{from{transform:translateX(-5px) rotate(-38deg)}to{transform:translateX(5px) rotate(-10deg)}}
 .hero-group{position:absolute;top:0;left:0;width:390px;height:620px;z-index:1}
-.name-band{top:620px;height:60px;background-color:var(--cream)}
+.name-band{top:620px;height:60px;background-color:var(--cream);isolation:isolate;contain:paint}
 .name-band::before{content:"";position:absolute;left:-300px;top:-300px;width:1000px;height:1000px;background:repeating-linear-gradient(55deg,var(--cream) 0px,var(--cream) 54px,#ebe4d9 90px,#e5dccc 108px,#eee7dd 135px,var(--cream) 162px,var(--cream) 180px);animation:ribbon-cream-shift 12s linear infinite;will-change:transform;pointer-events:none}
 .invitation-section{top:680px;height:945px;background:var(--ivory)}
 .ceremony{top:1625px;height:1000px;background:#F3EEE5}
