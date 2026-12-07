@@ -46,6 +46,7 @@ function applyPdfCoordinates() {
 let sectionLayout;
 let heroLayout;
 let mobileViewportWidth;
+let mobileViewportHeight;
 let mobileHeroHeight;
 let provisionalHeroHeight = false;
 
@@ -103,10 +104,13 @@ function resizeInvitation() {
   const mobile = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
   const visualHeight = window.visualViewport?.height;
   const fallbackHeight = window.innerHeight || document.documentElement.clientHeight;
-  const visualHeightReady = Number.isFinite(visualHeight) && visualHeight >= 320;
-  const visibleHeight = visualHeightReady ? visualHeight : fallbackHeight;
-  if (mobile && (mobileViewportWidth !== viewportWidth || provisionalHeroHeight)) {
+  const heights = [visualHeight, fallbackHeight, window.screen?.height]
+    .filter(height => Number.isFinite(height) && height >= 320);
+  const visibleHeight = heights.length ? Math.min(...heights) : undefined;
+  if (mobile && (mobileViewportWidth !== viewportWidth || provisionalHeroHeight ||
+    Math.abs((mobileViewportHeight ?? 0) - (visibleHeight ?? 0)) > 24)) {
     mobileViewportWidth = viewportWidth;
+    mobileViewportHeight = visibleHeight;
     provisionalHeroHeight = !Number.isFinite(visibleHeight) || visibleHeight < 320;
     mobileHeroHeight = provisionalHeroHeight ? 620 : Math.max(320, visibleHeight / scale - 60);
   }
@@ -308,9 +312,8 @@ function updateCountdown() {
 }
 
 window.addEventListener('resize', resizeInvitation);
-window.visualViewport?.addEventListener('resize', () => {
-  if (provisionalHeroHeight) resizeInvitation();
-});
+window.visualViewport?.addEventListener('resize', resizeInvitation);
+window.addEventListener('load', resizeInvitation, { once: true });
 applyPdfCoordinates();
 rememberLayout();
 resizeInvitation();
@@ -331,5 +334,6 @@ function startCountdown() {
 startCountdown();
 window.addEventListener('pagehide', () => window.clearInterval(countdownInterval));
 window.addEventListener('pageshow', event => {
+  resizeInvitation();
   if (event.persisted) startCountdown();
 });
