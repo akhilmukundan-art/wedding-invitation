@@ -28,6 +28,7 @@ const images = {
 function applyPdfCoordinates() {
   for (const element of document.querySelectorAll('[style*="--x"]')) {
     const section = element.closest('.section');
+    const sectionTop = Number.parseFloat(getComputedStyle(section).top);
     const values = element.style;
     const x = Number(values.getPropertyValue('--x'));
     const y = Number(values.getPropertyValue('--y'));
@@ -36,7 +37,7 @@ function applyPdfCoordinates() {
     const baseline = Number(values.getPropertyValue('--baseline'));
     const size = Number(values.getPropertyValue('--size'));
     element.style.left = `${x}px`;
-    element.style.top = `${(baseline || y) - section.offsetTop - (baseline ? size * 0.82 : 0)}px`;
+    element.style.top = `${(baseline || y) - sectionTop - (baseline ? size * 0.82 : 0)}px`;
     if (width) element.style.width = `${width}px`;
     if (height) element.style.height = `${height}px`;
     if (size) element.style.fontSize = `${size}px`;
@@ -54,17 +55,17 @@ function rememberLayout() {
   const sections = [...document.querySelectorAll('.section')];
   sectionLayout = sections.map(section => ({
     section,
-    top: section.offsetTop,
-    height: section.offsetHeight,
+    top: Number.parseFloat(getComputedStyle(section).top),
+    height: Number.parseFloat(getComputedStyle(section).height),
     items: [...section.children].filter(element => element.style.top || element.classList.contains('countdown')).map(element => ({
       element,
-      top: element.offsetTop,
+      top: Number.parseFloat(getComputedStyle(element).top),
       height: baselineHeight(element),
     })),
   }));
   heroLayout = [...document.querySelector('.hero-group').children].map(element => ({
     element,
-    top: element.offsetTop,
+    top: Number.parseFloat(getComputedStyle(element).top),
     height: baselineHeight(element),
   }));
 }
@@ -244,6 +245,17 @@ if (!reducedMotion.addEventListener) reducedMotion.addListener(setGradientMotion
 document.addEventListener('visibilitychange', setGradientMotion);
 
 function configureImages() {
+  for (const img of document.querySelectorAll('.image-slot img')) {
+    const retry = () => {
+      if (img.dataset.retried) return;
+      img.dataset.retried = 'true';
+      const url = new URL(img.src, document.baseURI);
+      url.searchParams.set('retry', '1');
+      img.src = url.href;
+    };
+    img.addEventListener('error', retry);
+    if (img.complete && !img.naturalWidth) retry();
+  }
   const svgObserver = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -321,6 +333,7 @@ applyPdfCoordinates();
 rememberLayout();
 resizeInvitation();
 document.fonts?.ready.then(resizeInvitation);
+document.fonts?.addEventListener?.('loadingdone', resizeInvitation);
 configureImages();
 configureMaps();
 let countdownInterval;

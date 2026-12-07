@@ -1,10 +1,10 @@
-﻿@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:optional}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:optional}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:optional}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:optional}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:optional}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:optional}
-@font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
 @font-face{font-family:'Cinzel Decorative';src:url('assets/fonts/CinzelDecorative-Regular.ttf?v=f4adcf85e403') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--green:#14261e;--deep-green:#101f18;--ivory:#fbf7f1;--cream:#f3eee5;--gold:#af8a45;--brown:#926928}
 *{box-sizing:border-box}
