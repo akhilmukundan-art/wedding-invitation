@@ -74,10 +74,11 @@ function rememberLayout() {
 function baselineHeight(element) {
   if (!element.classList.contains('line')) return element.offsetHeight;
   const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+  if (!Number.isFinite(lineHeight)) return element.offsetHeight;
   const lines = element.querySelectorAll('br').length + 1;
   const extra = element.classList.contains('scripture')
     ? parseFloat(getComputedStyle(element.querySelector('span')).marginTop) : 0;
-  return Math.ceil(lineHeight * lines + extra);
+  return Math.ceil(lineHeight * lines + (Number.isFinite(extra) ? extra : 0));
 }
 
 function reflowItems(items) {
