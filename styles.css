@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-width:0}
 body{background:#0C1712;overflow-x:hidden}
-.invitation-viewport{width:min(390px,100%);height:var(--scaled-height,3640px);margin:0 auto;position:relative;overflow:hidden}
+.invitation-viewport{width:min(390px,100%);height:3640px;margin:0 auto;position:relative;overflow:hidden}
 .invitation{width:390px;height:3640px;position:absolute;top:0;left:0;transform:scale(var(--scale,1));transform-origin:top left;overflow:hidden;font-family:Cormorant,serif;color:var(--green)}
 .section{position:absolute;left:0;width:390px;overflow:hidden}
 .hero{top:0;height:620px;background:var(--green);color:#fff}

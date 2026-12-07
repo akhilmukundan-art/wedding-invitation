@@ -164,8 +164,10 @@ function resizeInvitation() {
     nextTop += height + growth;
   }
   invitation.style.height = `${nextTop}px`;
-  viewport.style.setProperty('--scale', scale);
-  viewport.style.setProperty('--scaled-height', `${nextTop * scale}px`);
+  if (Number.isFinite(nextTop) && nextTop > 0) {
+    viewport.style.setProperty('--scale', scale);
+    viewport.style.height = `${nextTop * scale}px`;
+  }
 }
 
 const animatedGradients = [];
