@@ -5,7 +5,7 @@
 @font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:optional}
 @font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:optional}
 @font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:optional}
-@font-face{font-family:CinzelDecorative;src:url('assets/fonts/CinzelDecorative-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:optional}
+@font-face{font-family:'Cinzel Decorative';src:url('assets/fonts/CinzelDecorative-Regular.ttf?v=f4adcf85e403') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--green:#14261e;--deep-green:#101f18;--ivory:#fbf7f1;--cream:#f3eee5;--gold:#af8a45;--brown:#926928}
 *{box-sizing:border-box}
 html,body{margin:0;min-width:0}
@@ -38,7 +38,7 @@ body{background:#0C1712;overflow-x:hidden}
 .family{font-style:italic;line-height:15px}
 .ceremony-intro{font-family:CormorantGaramond,serif;font-weight:600;font-style:italic}
 .ceremony-time{font-weight:700;font-style:italic}
-.venue,.reception-intro{font-family:CinzelDecorative,serif;color:var(--brown);font-weight:400;font-style:normal;line-height:15px;letter-spacing:normal}
+.venue,.reception-intro{font-family:'Cinzel Decorative',serif;color:var(--brown);font-weight:400;font-style:normal;line-height:15px;letter-spacing:normal}
 .reception-name{font-family:Cormorant,serif;font-weight:700;line-height:1}
 .reception-address{line-height:14.4px}
 .credit{font-weight:400;letter-spacing:.1px}

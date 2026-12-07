@@ -47,6 +47,7 @@ let sectionLayout;
 let heroLayout;
 let mobileViewportWidth;
 let mobileHeroHeight;
+let provisionalHeroHeight = false;
 
 function rememberLayout() {
   const sections = [...document.querySelectorAll('.section')];
@@ -92,16 +93,22 @@ function reflowItems(items) {
 }
 
 function resizeInvitation() {
-  const scale = Math.min(window.innerWidth / 390, 1);
+  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+  if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return;
+  const scale = Math.min(viewportWidth / 390, 1);
   const viewport = document.querySelector('.invitation-viewport');
   const invitation = document.querySelector('.invitation');
   const hero = document.querySelector('.hero');
   const heroGroup = document.querySelector('.hero-group');
   const mobile = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
-  const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
-  if (mobile && mobileViewportWidth !== window.innerWidth) {
-    mobileViewportWidth = window.innerWidth;
-    mobileHeroHeight = visibleHeight / scale - 60;
+  const visualHeight = window.visualViewport?.height;
+  const fallbackHeight = window.innerHeight || document.documentElement.clientHeight;
+  const visualHeightReady = Number.isFinite(visualHeight) && visualHeight >= 320;
+  const visibleHeight = visualHeightReady ? visualHeight : fallbackHeight;
+  if (mobile && (mobileViewportWidth !== viewportWidth || provisionalHeroHeight)) {
+    mobileViewportWidth = viewportWidth;
+    provisionalHeroHeight = !Number.isFinite(visibleHeight) || visibleHeight < 320;
+    mobileHeroHeight = provisionalHeroHeight ? 620 : Math.max(320, visibleHeight / scale - 60);
   }
   const heroHeight = mobile ? mobileHeroHeight : 620;
   for (const { section, top, height, items } of sectionLayout) {
@@ -125,7 +132,7 @@ function resizeInvitation() {
   const ribbonText = document.querySelector('.ribbon-track');
   ribbonText.style.fontSize = `${9.88 / scale}px`;
   const countdown = document.querySelector('.countdown');
-  countdown.style.gap = `${7 + Math.min(1, Math.max(0, (window.innerWidth - 280) / 110))}px`;
+  countdown.style.gap = `${7 + Math.min(1, Math.max(0, (viewportWidth - 280) / 110))}px`;
   const countdownNumberSize = Math.min(32, 28.5 * scale / (280 / 390));
   for (const number of document.querySelectorAll('.countdown strong')) {
     number.style.fontSize = `${countdownNumberSize / scale}px`;
@@ -200,14 +207,7 @@ async function inlineAnimatedSvg(slot, src) {
     const gradient = svg.querySelector('#hero-metallic-gold');
     const staticGradient = svg.querySelector('#hero-static-gold');
     const motion = gradient?.querySelector('animateTransform');
-    if (!gradient || !staticGradient || !motion) {
-      const image = document.createElement('img');
-      image.src = src;
-      image.alt = '';
-      image.loading = 'lazy';
-      slot.replaceChildren(image);
-      return;
-    }
+    if (!gradient || !staticGradient || !motion) return;
     const [x, y] = motion.getAttribute('to').trim().split(/\s+/).map(Number);
     const duration = Number.parseFloat(motion.getAttribute('dur')) * 1000;
     if (![x, y, duration].every(Number.isFinite) || duration <= 0) return;
@@ -228,11 +228,7 @@ async function inlineAnimatedSvg(slot, src) {
       gradientFrame = window.requestAnimationFrame(animateGradients);
     }
   } catch {
-    const image = document.createElement('img');
-    image.src = src;
-    image.alt = '';
-    image.loading = slot.dataset.image === 'hero' ? 'eager' : 'lazy';
-    slot.replaceChildren(image);
+    // Keep the image already in the HTML when the animation enhancement fails.
   }
 }
 
@@ -253,21 +249,10 @@ function configureImages() {
   for (const slot of document.querySelectorAll('[data-image]')) {
     const src = images[slot.dataset.image];
     if (!src) continue;
-    const image = document.createElement('img');
-    image.alt = '';
-    image.loading = slot.dataset.image === 'hero' ? 'eager' : 'lazy';
-    image.decoding = 'async';
-    image.width = Number(slot.style.getPropertyValue('--w'));
-    image.height = Number(slot.style.getPropertyValue('--h'));
-    if (slot.dataset.image === 'hero') image.fetchPriority = 'high';
-    else image.fetchPriority = 'low';
-    if (src.endsWith('.svg')) {
+    if (src.endsWith('.svg') && slot.querySelector('img')) {
       // Fetch once for inline gradient animation, only when the slot nears view.
       if (slot.dataset.image === 'hero' || !svgObserver) inlineAnimatedSvg(slot, src);
       else svgObserver.observe(slot);
-    } else {
-      image.src = src;
-      slot.replaceChildren(image);
     }
   }
 }
@@ -323,6 +308,9 @@ function updateCountdown() {
 }
 
 window.addEventListener('resize', resizeInvitation);
+window.visualViewport?.addEventListener('resize', () => {
+  if (provisionalHeroHeight) resizeInvitation();
+});
 applyPdfCoordinates();
 rememberLayout();
 resizeInvitation();
