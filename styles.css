@@ -1,11 +1,11 @@
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:swap}
-@font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:swap}
-@font-face{font-family:CinzelDecorative;src:url('assets/fonts/CinzelDecorative-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+﻿@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:optional}
+@font-face{font-family:Cormorant;src:url('assets/fonts/Cormorant-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:optional}
+@font-face{font-family:CormorantGaramond;src:url('assets/fonts/CormorantGaramond-SemiBoldItalic.ttf') format('truetype');font-weight:600;font-style:italic;font-display:optional}
+@font-face{font-family:CinzelDecorative;src:url('assets/fonts/CinzelDecorative-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:optional}
 :root{--green:#14261e;--deep-green:#101f18;--ivory:#fbf7f1;--cream:#f3eee5;--gold:#af8a45;--brown:#926928}
 *{box-sizing:border-box}
 html,body{margin:0;min-width:0}
@@ -14,7 +14,16 @@ body{background:#0C1712;overflow-x:hidden}
 .invitation{width:390px;height:3640px;position:absolute;top:0;left:0;transform:scale(var(--scale,1));transform-origin:top left;overflow:hidden;font-family:Cormorant,serif;color:var(--green)}
 .section{position:absolute;left:0;width:390px;overflow:hidden}
 .hero{top:0;height:620px;background:var(--green);color:#fff}
-.hero-group{position:absolute;top:0;left:0;width:390px;height:620px}
+.hero-leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;contain:layout paint}
+.falling-leaf{position:absolute;top:-24px;left:var(--start);width:var(--size);height:calc(var(--size)*1.7);opacity:.46;animation:leaf-fall var(--duration) linear var(--delay) infinite}
+.falling-leaf i{display:block;width:100%;height:100%;background:var(--tone);border-radius:85% 0 85% 0;transform:rotate(-28deg);animation:leaf-sway 5.5s ease-in-out infinite alternate}
+.falling-leaf i::after{content:"";position:absolute;left:48%;top:14%;width:1px;height:78%;background:rgba(20,38,30,.3);transform:rotate(27deg)}
+.falling-leaf:nth-child(2) i{animation-duration:6.8s;animation-direction:alternate-reverse}
+.falling-leaf:nth-child(3) i{animation-duration:5.9s}
+.falling-leaf:nth-child(4) i{animation-duration:7.1s;animation-direction:alternate-reverse}
+@keyframes leaf-fall{from{top:-24px;transform:translate3d(0,0,0) rotate(0)}to{top:calc(100% + 24px);transform:translate3d(var(--drift),0,0) rotate(var(--turn))}}
+@keyframes leaf-sway{from{transform:translateX(-5px) rotate(-38deg)}to{transform:translateX(5px) rotate(-10deg)}}
+.hero-group{position:absolute;top:0;left:0;width:390px;height:620px;z-index:1}
 .name-band{top:620px;height:60px;background-color:var(--cream)}
 .name-band::before{content:"";position:absolute;left:-300px;top:-300px;width:1000px;height:1000px;background:repeating-linear-gradient(55deg,var(--cream) 0px,var(--cream) 54px,#ebe4d9 90px,#e5dccc 108px,#eee7dd 135px,var(--cream) 162px,var(--cream) 180px);animation:ribbon-cream-shift 12s linear infinite;will-change:transform;pointer-events:none}
 .invitation-section{top:680px;height:945px;background:var(--ivory)}
@@ -39,7 +48,7 @@ body{background:#0C1712;overflow-x:hidden}
 .ribbon-dot{display:block;width:3.5px;height:3.5px;flex:none;border-radius:50%;background:var(--gold)}
 @keyframes ribbon-scroll{to{transform:translateX(-50%)}}
 @keyframes ribbon-cream-shift{from{transform:translate3d(0,0,0)}to{transform:translate3d(147.447px,-103.244px,0)}}
-@media (prefers-reduced-motion:reduce){.name-band::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.name-band::before{animation:none}.hero-leaves{display:none}}
 .image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden;font:8px Cormorant,serif;color:#fff;letter-spacing:.1px}
 .image-slot{background:#000}
 .image-slot:has(img){background:transparent}

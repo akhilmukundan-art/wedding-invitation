@@ -45,6 +45,8 @@ function applyPdfCoordinates() {
 
 let sectionLayout;
 let heroLayout;
+let mobileViewportWidth;
+let mobileHeroHeight;
 
 function rememberLayout() {
   const sections = [...document.querySelectorAll('.section')];
@@ -55,14 +57,25 @@ function rememberLayout() {
     items: [...section.children].filter(element => element.style.top || element.classList.contains('countdown')).map(element => ({
       element,
       top: element.offsetTop,
-      height: element.offsetHeight,
+      height: baselineHeight(element),
     })),
   }));
   heroLayout = [...document.querySelector('.hero-group').children].map(element => ({
     element,
     top: element.offsetTop,
-    height: element.offsetHeight,
+    height: baselineHeight(element),
   }));
+}
+
+// The approved line boxes have explicit line heights. Measure those boxes from
+// the authored breaks, so a late font swap cannot change the layout baseline.
+function baselineHeight(element) {
+  if (!element.classList.contains('line')) return element.offsetHeight;
+  const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+  const lines = element.querySelectorAll('br').length + 1;
+  const extra = element.classList.contains('scripture')
+    ? parseFloat(getComputedStyle(element.querySelector('span')).marginTop) : 0;
+  return Math.ceil(lineHeight * lines + extra);
 }
 
 function reflowItems(items) {
@@ -86,7 +99,11 @@ function resizeInvitation() {
   const heroGroup = document.querySelector('.hero-group');
   const mobile = window.matchMedia('(max-width: 767px), (max-height: 500px) and (pointer: coarse)').matches;
   const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
-  const heroHeight = mobile ? visibleHeight / scale - 60 : 620;
+  if (mobile && mobileViewportWidth !== window.innerWidth) {
+    mobileViewportWidth = window.innerWidth;
+    mobileHeroHeight = visibleHeight / scale - 60;
+  }
+  const heroHeight = mobile ? mobileHeroHeight : 620;
   for (const { section, top, height, items } of sectionLayout) {
     section.style.top = `${top}px`;
     section.style.height = `${height}px`;
@@ -155,12 +172,16 @@ function setGradientMotion() {
       shape.setAttribute('fill', `url(#${reducedMotion.matches ? item.staticId : item.animatedId})`);
     }
   }
-  if (!reducedMotion.matches && animatedGradients.length) {
+  if (!reducedMotion.matches && !document.hidden && animatedGradients.length) {
     gradientFrame = window.requestAnimationFrame(animateGradients);
   }
 }
 
 function animateGradients(time) {
+  if (document.hidden) {
+    gradientFrame = undefined;
+    return;
+  }
   if (gradientStart === undefined) gradientStart = time;
   for (const item of animatedGradients) {
     const phase = ((time - gradientStart) % item.duration) / item.duration;
@@ -172,14 +193,21 @@ function animateGradients(time) {
 async function inlineAnimatedSvg(slot, src) {
   try {
     const response = await fetch(src);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('SVG unavailable');
     const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
-    if (source.querySelector('parsererror')) return;
+    if (source.querySelector('parsererror')) throw new Error('Invalid SVG');
     const svg = document.importNode(source.documentElement, true);
     const gradient = svg.querySelector('#hero-metallic-gold');
     const staticGradient = svg.querySelector('#hero-static-gold');
     const motion = gradient?.querySelector('animateTransform');
-    if (!gradient || !staticGradient || !motion) return;
+    if (!gradient || !staticGradient || !motion) {
+      const image = document.createElement('img');
+      image.src = src;
+      image.alt = '';
+      image.loading = 'lazy';
+      slot.replaceChildren(image);
+      return;
+    }
     const [x, y] = motion.getAttribute('to').trim().split(/\s+/).map(Number);
     const duration = Number.parseFloat(motion.getAttribute('dur')) * 1000;
     if (![x, y, duration].every(Number.isFinite) || duration <= 0) return;
@@ -200,42 +228,83 @@ async function inlineAnimatedSvg(slot, src) {
       gradientFrame = window.requestAnimationFrame(animateGradients);
     }
   } catch {
-    // Retain the original SVG image if inline loading is unavailable.
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = '';
+    image.loading = slot.dataset.image === 'hero' ? 'eager' : 'lazy';
+    slot.replaceChildren(image);
   }
 }
 
 reducedMotion.addEventListener?.('change', setGradientMotion);
 if (!reducedMotion.addEventListener) reducedMotion.addListener(setGradientMotion);
+document.addEventListener('visibilitychange', setGradientMotion);
 
 function configureImages() {
+  const svgObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        svgObserver.unobserve(entry.target);
+        inlineAnimatedSvg(entry.target, images[entry.target.dataset.image]);
+      }
+    }, { rootMargin: '200px' })
+    : null;
   for (const slot of document.querySelectorAll('[data-image]')) {
     const src = images[slot.dataset.image];
     if (!src) continue;
     const image = document.createElement('img');
-    image.src = src;
     image.alt = '';
-    slot.replaceChildren(image);
-    if (src.endsWith('.svg')) inlineAnimatedSvg(slot, src);
+    image.loading = slot.dataset.image === 'hero' ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    image.width = Number(slot.style.getPropertyValue('--w'));
+    image.height = Number(slot.style.getPropertyValue('--h'));
+    if (slot.dataset.image === 'hero') image.fetchPriority = 'high';
+    else image.fetchPriority = 'low';
+    if (src.endsWith('.svg')) {
+      // Fetch once for inline gradient animation, only when the slot nears view.
+      if (slot.dataset.image === 'hero' || !svgObserver) inlineAnimatedSvg(slot, src);
+      else svgObserver.observe(slot);
+    } else {
+      image.src = src;
+      slot.replaceChildren(image);
+    }
   }
 }
 
 function configureMaps() {
+  const observer = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.mapVisible = 'true';
+        observer.unobserve(entry.target);
+        mountMap(entry.target);
+      }
+    }, { rootMargin: '200px' })
+    : null;
   for (const slot of document.querySelectorAll('[data-map]')) {
     const map = maps[slot.dataset.map];
     if (!map?.embedUrl || !map?.linkUrl) continue;
-    const iframe = document.createElement('iframe');
-    iframe.src = map.embedUrl;
-    iframe.title = `${slot.dataset.map} location on Google Maps`;
-    iframe.loading = 'lazy';
-    iframe.referrerPolicy = 'no-referrer-when-downgrade';
-    iframe.setAttribute('allowfullscreen', '');
     const link = document.createElement('a');
     link.href = map.linkUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', `Open ${slot.dataset.map} location in Google Maps`);
-    slot.replaceChildren(iframe, link);
+    slot.replaceChildren(link);
+    if (observer) observer.observe(slot);
+    else mountMap(slot);
   }
+}
+
+function mountMap(slot) {
+  const iframe = document.createElement('iframe');
+  iframe.src = maps[slot.dataset.map].embedUrl;
+  iframe.title = `${slot.dataset.map} location on Google Maps`;
+  iframe.loading = 'lazy';
+  iframe.referrerPolicy = 'no-referrer-when-downgrade';
+  iframe.setAttribute('allowfullscreen', '');
+  slot.prepend(iframe);
 }
 
 function updateCountdown() {
@@ -254,7 +323,6 @@ function updateCountdown() {
 }
 
 window.addEventListener('resize', resizeInvitation);
-window.visualViewport?.addEventListener('resize', resizeInvitation);
 applyPdfCoordinates();
 rememberLayout();
 resizeInvitation();
