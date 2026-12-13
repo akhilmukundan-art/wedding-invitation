@@ -51,14 +51,9 @@ body{background:#0C1712;overflow-x:hidden}
 @keyframes ribbon-scroll{to{transform:translateX(-50%)}}
 @keyframes ribbon-cream-shift{from{transform:translate3d(0,0,0)}to{transform:translate3d(147.447px,-103.244px,0)}}
 @media (prefers-reduced-motion:reduce){.name-band,.name-band::before{animation:none}.hero-leaves{display:none}}
-.image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden;font:8px Cormorant,serif;color:#fff;letter-spacing:.1px}
-.image-slot{background:#000}
-.footer .image-slot{background:transparent}
-.image-slot:has(img){background:transparent}
+.image-slot,.map-slot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--w)*1px);height:calc(var(--h)*1px);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .image-slot img{display:block;width:100%;height:100%;object-fit:contain}
-.image-slot[data-inline-gradient]{background:transparent}
 .image-slot svg{display:block;width:100%;height:100%}
-.map-slot{background:var(--green)}
 .map-slot iframe{display:block;width:100%;height:100%;border:0}
 .map-slot a{position:absolute;inset:0;z-index:1;display:block}
 .gold-dot{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px - var(--section-top,0px));width:calc(var(--d)*1px);height:calc(var(--d)*1px);border-radius:50%;background:var(--gold)}
