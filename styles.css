@@ -72,5 +72,5 @@ body{background:#0C1712;overflow-x:hidden}
 .music-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .music-status{position:absolute;right:7px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0}
 .music-toggle.is-playing .music-status{opacity:1}
-.music-toggle:not(.is-playing) .music-icon{opacity:.6}
-.music-toggle:not(.is-playing)::after{content:"";position:absolute;width:25px;height:1.5px;border-radius:2px;background:var(--gold);transform:rotate(-45deg)}
+.music-toggle:not(.is-on) .music-icon{opacity:.6}
+.music-toggle:not(.is-on)::after{content:"";position:absolute;width:25px;height:1.5px;border-radius:2px;background:var(--gold);transform:rotate(-45deg)}
