@@ -71,3 +71,11 @@ body{background:#0C1712;overflow-x:hidden}
 .ribbon-track{font-size:9.88px}
 .countdown strong{font-size:32px;line-height:33px}
 .countdown span{font-size:9.12px;line-height:11.6px}
+.music-toggle{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:1000;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(175,138,69,.7);border-radius:50%;background:rgba(20,38,30,.88);color:var(--cream);cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
+.music-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.music-toggle:disabled{opacity:.5;cursor:default}
+.music-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.music-status{position:absolute;right:7px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0}
+.music-toggle.is-playing .music-status{opacity:1}
+.music-toggle:not(.is-playing) .music-icon{opacity:.6}
+.music-toggle:not(.is-playing)::after{content:"";position:absolute;width:25px;height:1.5px;border-radius:2px;background:var(--gold);transform:rotate(-45deg)}
